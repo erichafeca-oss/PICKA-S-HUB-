@@ -1,0 +1,233 @@
+‎local Players = game:GetService("Players")
+‎local UserInputService = game:GetService("UserInputService")
+‎local RunService = game:GetService("RunService")
+‎
+‎local player = Players.LocalPlayer
+‎
+‎local infJump = false
+‎local flying = false
+‎local noclip = false
+‎local speedOn = false
+‎local currentSpeed = 16
+‎
+‎--// GUI
+‎local gui = Instance.new("ScreenGui")
+‎gui.Name = "PickasHub"
+‎gui.ResetOnSpawn = false
+‎gui.Parent = player:WaitForChild("PlayerGui")
+‎
+‎local main = Instance.new("Frame")
+‎main.Size = UDim2.new(0, 320, 0, 350)
+‎main.Position = UDim2.new(0.5, -160, 0.5, -175)
+‎main.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+‎main.Parent = gui
+‎
+‎local corner = Instance.new("UICorner")
+‎corner.CornerRadius = UDim.new(0, 12)
+‎corner.Parent = main
+‎
+‎--// Title
+‎local title = Instance.new("TextLabel")
+‎title.Size = UDim2.new(1, 0, 0, 45)
+‎title.BackgroundTransparency = 1
+‎title.Text = "⚡ PICKA'S HUB ⚡"
+‎title.TextColor3 = Color3.fromRGB(255, 220, 60)
+‎title.TextSize = 22
+‎title.Font = Enum.Font.GothamBold
+‎title.Parent = main
+‎
+‎--// Function for buttons
+‎local function makeButton(text, y)
+‎	local button = Instance.new("TextButton")
+‎	button.Size = UDim2.new(1, -30, 0, 40)
+‎	button.Position = UDim2.new(0, 15, 0, y)
+‎	button.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+‎	button.Text = text
+‎	button.TextColor3 = Color3.fromRGB(255, 255, 255)
+‎	button.TextSize = 16
+‎	button.Font = Enum.Font.GothamBold
+‎	button.Parent = main
+‎
+‎	local c = Instance.new("UICorner")
+‎	c.CornerRadius = UDim.new(0, 8)
+‎	c.Parent = button
+‎
+‎	return button
+‎end
+‎
+‎--// Infinite Jump
+‎local jumpButton = makeButton("Inf Jump: OFF", 55)
+‎
+‎jumpButton.MouseButton1Click:Connect(function()
+‎	infJump = not infJump
+‎	jumpButton.Text = "Inf Jump: " .. (infJump and "ON" or "OFF")
+‎end)
+‎
+‎--// Fly
+‎local flyButton = makeButton("Fly: OFF", 105)
+‎
+‎flyButton.MouseButton1Click:Connect(function()
+‎	flying = not flying
+‎	flyButton.Text = "Fly: " .. (flying and "ON" or "OFF")
+‎
+‎	if not flying then
+‎		local character = player.Character
+‎		local root = character and character:FindFirstChild("HumanoidRootPart")
+‎
+‎		if root then
+‎			root.AssemblyLinearVelocity = Vector3.zero
+‎		end
+‎	end
+‎end)
+‎
+‎--// Speed Toggle
+‎local speedButton = makeButton("Speed: OFF", 155)
+‎
+‎speedButton.MouseButton1Click:Connect(function()
+‎	speedOn = not speedOn
+‎	speedButton.Text = "Speed: " .. (speedOn and "ON" or "OFF")
+‎
+‎	local character = player.Character
+‎	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+‎
+‎	if humanoid then
+‎		humanoid.WalkSpeed = speedOn and currentSpeed or 16
+‎	end
+‎end)
+‎
+‎--// Speed Input
+‎local speedBox = Instance.new("TextBox")
+‎speedBox.Size = UDim2.new(0.58, -10, 0, 40)
+‎speedBox.Position = UDim2.new(0, 15, 0, 205)
+‎speedBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+‎speedBox.PlaceholderText = "Enter speed..."
+‎speedBox.Text = ""
+‎speedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+‎speedBox.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
+‎speedBox.TextSize = 15
+‎speedBox.Font = Enum.Font.Gotham
+‎speedBox.ClearTextOnFocus = false
+‎speedBox.Parent = main
+‎
+‎local speedCorner = Instance.new("UICorner")
+‎speedCorner.CornerRadius = UDim.new(0, 8)
+‎speedCorner.Parent = speedBox
+‎
+‎--// Set Speed Button
+‎local setSpeed = Instance.new("TextButton")
+‎setSpeed.Size = UDim2.new(0.42, -10, 0, 40)
+‎setSpeed.Position = UDim2.new(0.58, 0, 0, 205)
+‎setSpeed.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+‎setSpeed.Text = "Set Speed"
+‎setSpeed.TextColor3 = Color3.fromRGB(20, 20, 20)
+‎setSpeed.TextSize = 14
+‎setSpeed.Font = Enum.Font.GothamBold
+‎setSpeed.Parent = main
+‎
+‎local setCorner = Instance.new("UICorner")
+‎setCorner.CornerRadius = UDim.new(0, 8)
+‎setCorner.Parent = setSpeed
+‎
+‎setSpeed.MouseButton1Click:Connect(function()
+‎	local value = tonumber(speedBox.Text)
+‎
+‎	if value then
+‎		currentSpeed = value
+‎
+‎		if speedOn then
+‎			local character = player.Character
+‎			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+‎
+‎			if humanoid then
+‎				humanoid.WalkSpeed = currentSpeed
+‎			end
+‎		end
+‎
+‎		speedBox.Text = tostring(currentSpeed)
+‎	else
+‎		speedBox.Text = ""
+‎		speedBox.PlaceholderText = "Enter a number!"
+‎	end
+‎end)
+‎
+‎--// Noclip
+‎local noclipButton = makeButton("Noclip: OFF", 255)
+‎
+‎noclipButton.MouseButton1Click:Connect(function()
+‎	noclip = not noclip
+‎	noclipButton.Text = "Noclip: " .. (noclip and "ON" or "OFF")
+‎end)
+‎
+‎--// Infinite Jump
+‎UserInputService.JumpRequest:Connect(function()
+‎	if infJump then
+‎		local character = player.Character
+‎		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+‎
+‎		if humanoid then
+‎			humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+‎		end
+‎	end
+‎end)
+‎
+‎--// Noclip
+‎RunService.Stepped:Connect(function()
+‎	if noclip then
+‎		local character = player.Character
+‎
+‎		if character then
+‎			for _, part in ipairs(character:GetDescendants()) do
+‎				if part:IsA("BasePart") then
+‎					part.CanCollide = false
+‎				end
+‎			end
+‎		end
+‎	end
+‎end)
+‎
+‎--// Fly
+‎RunService.RenderStepped:Connect(function()
+‎	if not flying then
+‎		return
+‎	end
+‎
+‎	local character = player.Character
+‎	local root = character and character:FindFirstChild("HumanoidRootPart")
+‎
+‎	if not root then
+‎		return
+‎	end
+‎
+‎	local camera = workspace.CurrentCamera
+‎	local direction = Vector3.zero
+‎
+‎	if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+‎		direction += camera.CFrame.LookVector
+‎	end
+‎
+‎	if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+‎		direction -= camera.CFrame.LookVector
+‎	end
+‎
+‎	if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+‎		direction -= camera.CFrame.RightVector
+‎	end
+‎
+‎	if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+‎		direction += camera.CFrame.RightVector
+‎	end
+‎
+‎	if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+‎		direction += Vector3.new(0, 1, 0)
+‎	end
+‎
+‎	if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+‎		direction -= Vector3.new(0, 1, 0)
+‎	end
+‎
+‎	if direction.Magnitude > 0 then
+‎		root.AssemblyLinearVelocity = direction.Unit * 50
+‎	else
+‎		root.AssemblyLinearVelocity = Vector3.zero
+‎	end
+‎end)
